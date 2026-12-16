@@ -36,8 +36,8 @@ export type PrismicLinkConfig = Omit<HttpOptions, "fetch" | "useGETForQueries"> 
 		accessToken?: string
 
 		/**
-		 * The host of the Prismic platform the repository lives on, such as `"eu.prismic.io"` or
-		 * `"wroom.io"`. It sets the default `uri` and `apiEndpoint`.
+		 * The host of the Prismic platform the repository lives on, such as `"eu.prismic.io"`. It sets
+		 * the default `uri` and `apiEndpoint`.
 		 *
 		 * @defaultValue `"prismic.io"`
 		 */
