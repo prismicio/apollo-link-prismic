@@ -2,7 +2,6 @@ import { type ApolloLink, createHttpLink, type HttpOptions } from "@apollo/clien
 import {
 	type FetchLike,
 	getRepositoryName,
-	getRepositoryEndpoint,
 	getGraphQLEndpoint,
 	createClient,
 } from "@prismicio/client"
@@ -17,7 +16,7 @@ export type PrismicLinkConfig = Omit<HttpOptions, "fetch" | "useGETForQueries"> 
 				/**
 				 * The GraphQL API endpoint for the link's Prismic repository. If a value is not given, the
 				 * link will use the default Prismic GraphQL API endpoint for the link's Prismic repository
-				 * using the `repositoryName` parameter.
+				 * using the `repositoryName` and `host` parameters.
 				 */
 				uri?: string
 		  }
@@ -28,7 +27,7 @@ export type PrismicLinkConfig = Omit<HttpOptions, "fetch" | "useGETForQueries"> 
 				/**
 				 * The GraphQL API endpoint for the link's Prismic repository. If a value is not given, the
 				 * link will use the default Prismic GraphQL API endpoint for the link's Prismic repository
-				 * using the `repositoryName` parameter.
+				 * using the `repositoryName` and `host` parameters.
 				 */
 				uri: string
 		  }
@@ -37,9 +36,17 @@ export type PrismicLinkConfig = Omit<HttpOptions, "fetch" | "useGETForQueries"> 
 		accessToken?: string
 
 		/**
+		 * The host of the Prismic platform the repository lives on, such as `"eu.prismic.io"` or
+		 * `"wroom.io"`. It sets the default `uri` and `apiEndpoint`.
+		 *
+		 * @defaultValue `"prismic.io"`
+		 */
+		host?: string
+
+		/**
 		 * The Rest API endpoint for the link's Prismic repository. If a value is not given, the link
 		 * will use the default Prismic Rest API endpoint for the link's Prismic repository using the
-		 * `repositoryName` parameter.
+		 * `repositoryName` and `host` parameters.
 		 */
 		apiEndpoint?: string
 
@@ -76,7 +83,8 @@ export const createPrismicLink = (config: PrismicLinkConfig): ApolloLink => {
 		repositoryName: providedRepositoryName,
 		fetch,
 		accessToken,
-		apiEndpoint: providedApiEndpoint,
+		host,
+		apiEndpoint,
 		uri: providedURI,
 		...options
 	} = config
@@ -93,10 +101,11 @@ export const createPrismicLink = (config: PrismicLinkConfig): ApolloLink => {
 		)
 	}
 
-	const uri = providedURI || getGraphQLEndpoint(repositoryName)
-	const apiEndpoint = providedApiEndpoint || getRepositoryEndpoint(repositoryName)
+	const uri = providedURI || getGraphQLEndpoint(repositoryName, { host })
 
-	const client = createClient(apiEndpoint, {
+	const client = createClient(repositoryName, {
+		host,
+		documentAPIEndpoint: apiEndpoint,
 		fetch,
 		accessToken,
 	})

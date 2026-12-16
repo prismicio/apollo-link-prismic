@@ -235,3 +235,92 @@ it("supports custom GraphQL endpoint", async () => {
 
 	await executeRequest(link, { query })
 })
+
+it.each(["eu.prismic.io", "wroom.io"])("uses the %s host for both endpoints", async (host) => {
+	expect.assertions(2)
+
+	const repositoryName = "qwerty"
+	const apiEndpoint = `https://${repositoryName}.cdn.${host}/api/v2`
+	const uri = `https://${repositoryName}.cdn.${host}/graphql`
+
+	const query = gql`
+		query {
+			foo
+		}
+	`
+	const compressedQuery = `{foo}`
+
+	const fetch = vi.fn().mockImplementation(async (url: string) => {
+		const instance = new URL(url)
+
+		if (url === apiEndpoint) {
+			return new Response(JSON.stringify(repositoryResponse))
+		} else if (`${instance.origin}${instance.pathname}` === uri) {
+			expect(instance.searchParams.get("query")).toBe(compressedQuery)
+			expect(instance.searchParams.get("ref")).toBe(ref)
+
+			return new Response(
+				JSON.stringify({
+					data: {
+						foo: "bar",
+					},
+				}),
+			)
+		} else {
+			return new Response("{}", { status: 404 })
+		}
+	})
+
+	const link = createPrismicLink({
+		repositoryName,
+		host,
+		fetch,
+	})
+
+	await executeRequest(link, { query })
+})
+
+it("prefers uri and apiEndpoint over host", async () => {
+	expect.assertions(2)
+
+	const apiEndpoint = "https://example.com/api/v2"
+	const uri = "https://example.com/graphql"
+
+	const query = gql`
+		query {
+			foo
+		}
+	`
+	const compressedQuery = `{foo}`
+
+	const fetch = vi.fn().mockImplementation(async (url: string) => {
+		const instance = new URL(url)
+
+		if (url === apiEndpoint) {
+			return new Response(JSON.stringify(repositoryResponse))
+		} else if (`${instance.origin}${instance.pathname}` === uri) {
+			expect(instance.searchParams.get("query")).toBe(compressedQuery)
+			expect(instance.searchParams.get("ref")).toBe(ref)
+
+			return new Response(
+				JSON.stringify({
+					data: {
+						foo: "bar",
+					},
+				}),
+			)
+		} else {
+			return new Response("{}", { status: 404 })
+		}
+	})
+
+	const link = createPrismicLink({
+		repositoryName: "qwerty",
+		host: "wroom.io",
+		uri,
+		apiEndpoint,
+		fetch,
+	})
+
+	await executeRequest(link, { query })
+})
