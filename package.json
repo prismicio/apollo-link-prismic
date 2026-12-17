@@ -49,7 +49,7 @@
 		"test": "npm run lint && npm run types && npm run unit && npm run build"
 	},
 	"dependencies": {
-		"@prismicio/client": "^7.21.7"
+		"@prismicio/client": "^7.24.0"
 	},
 	"devDependencies": {
 		"@apollo/client": "^3.5.8",

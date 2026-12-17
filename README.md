@@ -26,6 +26,17 @@ const apolloClient = new ApolloClient({
 })
 ```
 
+### Using a repository on another Prismic host
+
+If your repository is not on `prismic.io`, such as a repository on `eu.prismic.io`, provide its host using the `host` option. The link uses it for the GraphQL API and the Rest API. The `uri` and `apiEndpoint` options still override those endpoints, such as to use a proxy.
+
+```typescript
+createPrismicLink({
+	repositoryName: "YOUR_REPOSITORY_NAME",
+	host: "eu.prismic.io",
+})
+```
+
 ### Providing a `fetch` function
 
 If you are using this link in an environment where a global `fetch` function does not exist, such as Node.js, you must provide one using the `fetch` option.
