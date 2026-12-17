@@ -101,8 +101,6 @@ export const createPrismicLink = (config: PrismicLinkConfig): ApolloLink => {
 		)
 	}
 
-	const uri = providedURI || getGraphQLEndpoint(repositoryName, { host })
-
 	const client = createClient(repositoryName, {
 		host,
 		documentAPIEndpoint: apiEndpoint,
@@ -111,7 +109,7 @@ export const createPrismicLink = (config: PrismicLinkConfig): ApolloLink => {
 	})
 
 	return createHttpLink({
-		uri,
+		uri: providedURI || getGraphQLEndpoint(repositoryName, { host: client.host }),
 		fetch: client.graphQLFetch as typeof globalThis.fetch,
 		useGETForQueries: true,
 		...options,
