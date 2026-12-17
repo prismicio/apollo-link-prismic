@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.2.0](https://github.com/prismicio/apollo-link-prismic/compare/v1.1.3...v1.2.0) (2026-12-17)
+
+
+### Features
+
+* support any Prismic host with the host option ([#55](https://github.com/prismicio/apollo-link-prismic/issues/55)) ([9a6b501](https://github.com/prismicio/apollo-link-prismic/commit/9a6b5018a1614af3abab860ecaf757c0d23ebecc))
+
 ## [1.1.3](https://github.com/prismicio/apollo-link-prismic/compare/v1.1.2...v1.1.3) (2026-04-03)
 
 
